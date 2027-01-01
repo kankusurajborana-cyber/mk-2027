@@ -530,6 +530,54 @@ export interface WallpaperTextLayer {
   opacity: number;
 }
 
+export type ClockCategory = 'digital' | 'analogue' | 'minimal' | 'neon' | 'automotive';
+
+export type ClockTemplateId =
+  | 'digital-classic'
+  | 'digital-stacked'
+  | 'digital-glass-pill'
+  | 'analogue-minimal'
+  | 'analogue-chronograph'
+  | 'minimal-editorial'
+  | 'minimal-vertical'
+  | 'neon-cyber'
+  | 'neon-hud-ring'
+  | 'auto-m4-tachometer'
+  | 'auto-lime-carbon';
+
+export type WallpaperResolution = '1440x3200' | '2160x3840';
+
+export interface WallpaperClockConfig {
+  enabled: boolean;
+  category: ClockCategory;
+  templateId: ClockTemplateId;
+  timeFormat: '12h' | '24h';
+  showSeconds: boolean;
+  showDate: boolean;
+  showWeekday: boolean;
+  showMonth: boolean;
+  dateFormatStyle: 'full' | 'compact' | 'numeric';
+  timezone: string; // 'local' or IANA timezone e.g. 'Asia/Kolkata'
+  // Separate time & date positioning (0-100%)
+  timeX: number;
+  timeY: number;
+  dateX: number;
+  dateY: number;
+  // Styling
+  fontFamily: 'Plus Jakarta Sans' | 'Playfair Display' | 'JetBrains Mono' | 'Inter';
+  timeFontSize: number; // preview scale px (18 - 96)
+  dateFontSize: number; // preview scale px (10 - 32)
+  clockScale: number; // 0.6 - 1.5 for analogue/automotive dials
+  color: string;
+  secondaryColor: string;
+  useGradient: boolean;
+  gradientFrom: string;
+  gradientTo: string;
+  opacity: number;
+  shadow: boolean;
+  shadowIntensity: number; // 0 - 1
+}
+
 export interface WallpaperDesign {
   id: string;
   name: string;
@@ -543,6 +591,8 @@ export interface WallpaperDesign {
   blur: number;
   vignette: number;
   ambientGlow: number;
+  exportResolution?: WallpaperResolution;
+  clock?: WallpaperClockConfig;
   layers: WallpaperTextLayer[];
   updatedAt: string;
 }
