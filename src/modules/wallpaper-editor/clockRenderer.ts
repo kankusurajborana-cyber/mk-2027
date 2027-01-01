@@ -285,7 +285,8 @@ export function renderClockToCanvas(
 export async function exportWallpaperHighResPNG(
   design: WallpaperDesign,
   activeBgImage: string,
-  now: Date
+  now: Date,
+  includeClock = true
 ): Promise<Blob | null> {
   const resolution: WallpaperResolution = design.exportResolution || '1440x3200';
   const { W, H } = parseResolution(resolution);
@@ -359,7 +360,7 @@ export async function exportWallpaperHighResPNG(
   }
 
   // 4. Render Clock & Date at native W x H resolution
-  if (design.clock) {
+  if (includeClock && design.clock) {
     renderClockToCanvas(ctx, W, H, design.clock, now);
   }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CARPEDIUM Live Clock</string>
+    <string name="wallpaper_label">CARPEDIUM Live Clock Wallpaper</string>
+    <string name="wallpaper_desc">Live updating CARPEDIUM clock wallpaper for Lock Screen and Home Screen.</string>
+</resources>

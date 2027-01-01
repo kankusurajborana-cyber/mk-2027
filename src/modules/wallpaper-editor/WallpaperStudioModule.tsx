@@ -15,6 +15,7 @@ import {
   Plus,
   Radio,
   Redo2,
+  Share2,
   Shuffle,
   Sparkles,
   Trash2,
@@ -301,9 +302,17 @@ export const WallpaperStudioModule: React.FC = () => {
             <button
               type="button"
               onClick={() => setLiveModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-lime-400/40 bg-lime-400/15 px-3 py-2 text-xs font-semibold text-lime-300 hover:bg-lime-400/25 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-lime-400/50 bg-lime-400/20 px-3.5 py-2 text-xs font-bold text-lime-200 hover:bg-lime-400/30 transition"
             >
-              <Radio className="h-3.5 w-3.5" /> Live vs Static
+              <Share2 className="h-3.5 w-3.5" /> Set on Lock / Home Screen
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLiveModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25 transition"
+            >
+              <Radio className="h-3.5 w-3.5" /> Live APK
             </button>
 
             <button
