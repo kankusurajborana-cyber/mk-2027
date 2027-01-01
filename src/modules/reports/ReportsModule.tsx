@@ -152,48 +152,53 @@ export const ReportsModule: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight">Progress &amp; Yearly Report</h1>
-          <p className="text-xs text-slate-400">
-            Live multi-domain analytics computed directly from your personal records.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-0.5 text-xs">
-            {(['weekly', 'monthly', 'yearly'] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPeriod(p)}
-                className={`rounded-lg px-3 py-1.5 capitalize ${
-                  period === p ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-400'
-                }`}
-              >
-                {p}
-              </button>
-            ))}
+      <div className="os-card border-amber-500/30 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-orange-500/10 p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-amber-300">
+              ANALYTICS &amp; YEAR IN REVIEW · GOLD SYSTEM
+            </span>
+            <h1 className="font-display text-2xl font-bold tracking-tight">Progress &amp; Yearly Report</h1>
+            <p className="text-xs text-slate-300">
+              Live multi-domain analytics computed directly from your CARPEDIUM records.
+            </p>
           </div>
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
-            className="os-input px-3 py-1.5 font-mono text-xs"
-          >
-            <option value="2027">2027</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-          </select>
-          <button
-            type="button"
-            onClick={() => {
-              setSlideIdx(0);
-              setYearReviewOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#E2B76E] px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-[#ecc785]"
-          >
-            <Play className="h-3.5 w-3.5" /> Play Year In Review
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-0.5 text-xs">
+              {(['weekly', 'monthly', 'yearly'] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-lg px-3 py-1.5 capitalize ${
+                    period === p ? 'bg-amber-400 text-slate-950 font-semibold' : 'text-slate-300'
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className="os-input px-3 py-1.5 font-mono text-xs"
+            >
+              <option value="2027">2027</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                setSlideIdx(0);
+                setYearReviewOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-300"
+            >
+              <Play className="h-3.5 w-3.5" /> Play Year In Review
+            </button>
+          </div>
         </div>
       </div>
 

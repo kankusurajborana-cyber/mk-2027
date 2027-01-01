@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  CarFront,
   CheckCircle2,
   Circle,
   Gauge,
@@ -10,13 +11,15 @@ import {
   Target,
   Trash2,
   Trophy,
+  Upload,
 } from 'lucide-react';
 import { useLifeOS } from '../../hooks/useLifeOS';
 import { useAuth } from '../../auth/AuthContext';
 import { saveMediaFile } from '../../services/mediaService';
-import { formatCurrency, uid } from '../../utils/formatters';
+import { formatCurrency, todayISO, uid } from '../../utils/formatters';
 import { MediaViewer, Modal, TiltCard } from '../../components/ui/Primitives';
 import type { DreamItem } from '../../types/lifeos';
+import bmwM4LimeImg from '../../assets/images/bmw-m4-lime.jpg';
 import bmwM4DreamImg from '../../assets/images/bmw-m4-dream.jpg';
 import dreamHorizonImg from '../../assets/images/dream-horizon.jpg';
 
@@ -31,11 +34,11 @@ export const DreamsModule: React.FC = () => {
   const [newCategory, setNewCategory] = useState('Wealth');
   const [newCurrency, setNewCurrency] = useState(data.profile.currency || 'INR');
   const [newTargetAmt, setNewTargetAmt] = useState('');
-  const [newSavedAmt] = useState('0');
   const [newDate, setNewDate] = useState('2028-12-31');
 
   const [milestoneDraft, setMilestoneDraft] = useState('');
   const [actionDraft, setActionDraft] = useState('');
+  const [historyNoteDraft, setHistoryNoteDraft] = useState('');
 
   const selectedDream = data.dreams.find((d) => d.id === selectedDreamId) || null;
 
@@ -49,6 +52,9 @@ export const DreamsModule: React.FC = () => {
               ...d,
               completed: nextDone,
               completedAt: nextDone ? new Date().toISOString() : undefined,
+              achievementHistory: nextDone
+                ? [...(d.achievementHistory || []), { date: todayISO(), note: 'Dream marked COMPLETED!' }]
+                : d.achievementHistory,
               updatedAt: new Date().toISOString(),
             }
           : d
@@ -78,9 +84,6 @@ export const DreamsModule: React.FC = () => {
     if (!newTitle.trim()) return;
     const now = new Date().toISOString();
     const target = newTargetAmt ? Number(newTargetAmt) : undefined;
-    const saved = newSavedAmt ? Number(newSavedAmt) : 0;
-    const pct = target && target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
-
     updateData((prev) => ({
       ...prev,
       dreams: [
@@ -91,11 +94,12 @@ export const DreamsModule: React.FC = () => {
           category: newCategory,
           currency: newCurrency,
           targetAmount: target,
-          currentSaved: saved,
+          currentSaved: 0,
           targetDate: newDate,
-          progress: pct,
+          progress: 0,
           milestones: [],
           actionSteps: [],
+          achievementHistory: [],
           completed: false,
           createdAt: now,
           updatedAt: now,
@@ -110,6 +114,7 @@ export const DreamsModule: React.FC = () => {
   };
 
   const resolveImage = (dream: DreamItem) => {
+    if (dream.presetImage === 'bmw-m4-lime') return bmwM4LimeImg;
     if (dream.presetImage === 'bmw-m4-dream') return bmwM4DreamImg;
     if (dream.presetImage === 'dream-horizon') return dreamHorizonImg;
     return null;
@@ -121,25 +126,25 @@ export const DreamsModule: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#E2B76E]">
-            CINEMATIC DREAM BOARD
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-lime-400">
+            CARPEDIUM DREAM GARAGE &amp; GOALS
           </span>
-          <h1 className="font-display text-2xl font-bold tracking-tight">My Dreams &amp; Goals</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Dream Garage &amp; Life Vision</h1>
           <p className="text-xs text-slate-400">
-            {completedDreamsCount} achieved · {data.dreams.length - completedDreamsCount} actively in pursuit. Dreams remain in pursuit until you mark them completed.
+            {completedDreamsCount} achieved · {data.dreams.length - completedDreamsCount} future goals in pursuit. Nothing is claimed owned or achieved until you mark it completed.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#E2B76E] px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-[#ecc785] transition"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-lime-300 transition"
         >
           <Plus className="h-4 w-4" /> Add Dream
         </button>
       </div>
 
-      {/* Dedicated BMW M4 Flagship Card (if present) */}
+      {/* Compact Dark Luxury CARPEDIUM Dream Garage — BMW M4 Lime Green */}
       {data.dreams
         .filter((d) => d.isBmwM4Card)
         .map((bmw) => {
@@ -150,56 +155,75 @@ export const DreamsModule: React.FC = () => {
           return (
             <TiltCard
               key={bmw.id}
-              className="relative overflow-hidden border border-[#E2B76E]/25 bg-gradient-to-br from-[#121620] via-[#0B0E14] to-[#161922] p-0"
+              className={`relative overflow-hidden border bg-gradient-to-br from-[#0B0E11] via-[#07090C] to-[#111810] p-0 ${
+                bmw.completed ? 'border-lime-400 shadow-lg shadow-lime-400/20' : 'border-lime-400/35'
+              }`}
             >
-              {/* Subtle M Motorsport hairline accent */}
-              <div className="flex h-1 w-full">
-                <div className="flex-1 bg-sky-400/75" />
-                <div className="flex-1 bg-blue-700/75" />
-                <div className="flex-1 bg-rose-500/75" />
-              </div>
+              <div className="h-1 w-full bg-gradient-to-r from-lime-400 via-emerald-400 to-lime-500" />
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                <div className="relative min-h-[240px] lg:col-span-6 overflow-hidden">
+                {/* Car Photo Bay */}
+                <div className="relative min-h-[230px] lg:col-span-5 overflow-hidden bg-black">
                   {bmw.imageMediaId ? (
                     <MediaViewer mediaId={bmw.imageMediaId} kind="image" className="h-full w-full object-cover" />
                   ) : (
-                    <img src={bmwM4DreamImg} alt={bmw.title} className="h-full w-full object-cover" />
+                    <img src={bmwM4LimeImg} alt="BMW M4 — Lime Green" className="h-full w-full object-cover" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#0B0E14]/90 hidden lg:block" />
-                  <div className="absolute left-4 top-4 rounded-lg bg-black/70 px-2.5 py-1 font-mono text-[10px] tracking-widest text-[#E2B76E] backdrop-blur">
-                    FLAGSHIP AUTOMOTIVE GOAL · G82 M4
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5 rounded-lg border border-lime-400/40 bg-black/75 px-2.5 py-1 font-mono text-[10px] tracking-widest text-lime-300 backdrop-blur">
+                    <CarFront className="h-3.5 w-3.5" /> DREAM GARAGE
                   </div>
+                  <label className="absolute bottom-3 left-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-black/75 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur hover:border-lime-400">
+                    <Upload className="h-3.5 w-3.5 text-lime-400" /> Upload Your Exact M4 Photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleUploadDreamImage(bmw.id, e)}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
 
-                <div className="flex flex-col justify-between p-6 lg:col-span-6 space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
-                          Target Date · {bmw.targetDate}
-                        </p>
-                        <h2 className="mt-1 font-display text-2xl font-bold">{bmw.title}</h2>
-                      </div>
-                      <span
-                        className={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold ${
-                          bmw.completed
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-white/5 text-[#E2B76E] border border-[#E2B76E]/30'
-                        }`}
-                      >
-                        {bmw.completed ? 'ACHIEVED' : 'IN PURSUIT'}
-                      </span>
+                {/* Compact Telemetry & Milestones */}
+                <div className="flex flex-col justify-between p-5 lg:col-span-7 space-y-3.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+                        Estimated Target Date · {bmw.targetDate}
+                      </p>
+                      <h2 className="mt-0.5 font-display text-xl font-extrabold text-white">
+                        {bmw.title}
+                      </h2>
+                      <p className="mt-1 text-xs text-slate-300">{bmw.description}</p>
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-400">{bmw.description}</p>
+                    <span
+                      className={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold ${
+                        bmw.completed
+                          ? 'bg-lime-400 text-slate-950'
+                          : 'border border-lime-400/40 bg-lime-400/10 text-lime-300'
+                      }`}
+                    >
+                      {bmw.completed ? 'DREAM ACHIEVED!' : 'FUTURE GOAL · NOT YET OWNED'}
+                    </span>
                   </div>
 
+                  {bmw.completed && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex items-center gap-2 rounded-xl border border-lime-400/50 bg-lime-400/15 px-3.5 py-2 text-xs font-semibold text-lime-200"
+                    >
+                      <Trophy className="h-4 w-4 text-lime-300" />
+                      Congratulations! You unlocked the BMW M4 — Lime Green milestone!
+                    </motion.div>
+                  )}
+
                   {bmw.targetAmount && (
-                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 space-y-2">
                       <div className="flex items-center justify-between text-xs">
                         <span className="flex items-center gap-1.5 text-slate-300">
-                          <Gauge className="h-4 w-4 text-[#E2B76E]" /> M4 Treasury Progress
+                          <Gauge className="h-4 w-4 text-lime-400" /> Purchase Target &amp; Savings
                         </span>
-                        <span className="font-mono font-semibold text-[#E2B76E]">
+                        <span className="font-mono font-semibold text-lime-300">
                           {formatCurrency(bmw.currentSaved || 0, bmw.currency)} /{' '}
                           {formatCurrency(bmw.targetAmount, bmw.currency)}
                         </span>
@@ -207,30 +231,39 @@ export const DreamsModule: React.FC = () => {
                       <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
                         <motion.div
                           initial={{ width: 0 }}
-                          animate={{ width: `${finPct}%` }}
-                          transition={{ duration: 0.9, ease: 'easeOut' }}
-                          className="h-full rounded-full bg-gradient-to-r from-sky-400 via-[#E2B76E] to-emerald-400"
+                          animate={{ width: `${bmw.completed ? 100 : finPct}%` }}
+                          transition={{ duration: 0.85, ease: 'easeOut' }}
+                          className="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-lime-300"
                         />
                       </div>
-                      <p className="text-right font-mono text-[11px] text-slate-400">{finPct}% funded</p>
+                      <div className="flex justify-between font-mono text-[10px] text-slate-400">
+                        <span>{finPct}% funded</span>
+                        <span>{bmw.milestones.filter((m) => m.done).length}/{bmw.milestones.length} milestones</span>
+                      </div>
                     </div>
+                  )}
+
+                  {bmw.notes && (
+                    <p className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-[11px] text-slate-300">
+                      <strong className="text-lime-300">Notes:</strong> {bmw.notes}
+                    </p>
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setSelectedDreamId(bmw.id)}
-                      className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium hover:bg-white/[0.1]"
+                      className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-white hover:bg-white/[0.1]"
                     >
-                      Manage Milestones &amp; Treasury
+                      Milestones, Notes &amp; History
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleDreamCompletion(bmw)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
                         bmw.completed
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'border border-emerald-400/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                          ? 'bg-lime-400 text-slate-950'
+                          : 'border border-lime-400/40 bg-lime-400/15 text-lime-300 hover:bg-lime-400/25'
                       }`}
                     >
                       <Trophy className="h-3.5 w-3.5" />
@@ -243,7 +276,7 @@ export const DreamsModule: React.FC = () => {
           );
         })}
 
-      {/* Dream Cards Grid */}
+      {/* All Other Dreams Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {data.dreams
           .filter((d) => !d.isBmwM4Card)
@@ -255,7 +288,7 @@ export const DreamsModule: React.FC = () => {
                 : dream.progress;
 
             return (
-              <TiltCard key={dream.id} className="flex flex-col justify-between overflow-hidden p-0">
+              <TiltCard key={dream.id} className="flex flex-col justify-between overflow-hidden border-purple-500/20 p-0">
                 {(dream.imageMediaId || img) && (
                   <div className="relative h-36 w-full overflow-hidden">
                     {dream.imageMediaId ? (
@@ -263,14 +296,14 @@ export const DreamsModule: React.FC = () => {
                     ) : (
                       <img src={img!} alt={dream.title} className="h-full w-full object-cover" />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#10141D] to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#101423] to-transparent" />
                   </div>
                 )}
 
                 <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                      <span className="rounded-md bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] text-purple-300">
                         {dream.category}
                       </span>
                       <span
@@ -291,8 +324,8 @@ export const DreamsModule: React.FC = () => {
                   <div className="space-y-2">
                     {dream.targetAmount ? (
                       <div className="flex justify-between font-mono text-[11px]">
-                        <span className="text-slate-400">Financial Tracker</span>
-                        <span className="text-[#E2B76E]">
+                        <span className="text-slate-400">Financial Target</span>
+                        <span className="text-emerald-300">
                           {formatCurrency(dream.currentSaved || 0, dream.currency, true)} /{' '}
                           {formatCurrency(dream.targetAmount, dream.currency, true)}
                         </span>
@@ -309,7 +342,9 @@ export const DreamsModule: React.FC = () => {
                         animate={{ width: `${dream.completed ? 100 : pct}%` }}
                         transition={{ duration: 0.7 }}
                         className={`h-full rounded-full ${
-                          dream.completed ? 'bg-emerald-400' : 'bg-sky-400'
+                          dream.completed
+                            ? 'bg-emerald-400'
+                            : 'bg-gradient-to-r from-purple-400 via-sky-400 to-emerald-400'
                         }`}
                       />
                     </div>
@@ -342,7 +377,7 @@ export const DreamsModule: React.FC = () => {
           })}
       </div>
 
-      {/* Dream Detail & Financial Milestone Modal */}
+      {/* Dream Detail Modal */}
       <Modal
         open={Boolean(selectedDream)}
         onClose={() => setSelectedDreamId(null)}
@@ -350,7 +385,7 @@ export const DreamsModule: React.FC = () => {
         maxWidth="max-w-2xl"
       >
         {selectedDream && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="text-[11px] text-slate-400">Currency</label>
@@ -363,11 +398,10 @@ export const DreamsModule: React.FC = () => {
                   <option value="USD">USD ($)</option>
                   <option value="EUR">EUR (€)</option>
                   <option value="GBP">GBP (£)</option>
-                  <option value="AED">AED</option>
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-slate-400">Current Saved / Value</label>
+                <label className="text-[11px] text-slate-400">Current Saved</label>
                 <input
                   type="number"
                   value={selectedDream.currentSaved ?? 0}
@@ -383,7 +417,7 @@ export const DreamsModule: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400">Target Amount (Optional)</label>
+                <label className="text-[11px] text-slate-400">Target Amount</label>
                 <input
                   type="number"
                   value={selectedDream.targetAmount ?? ''}
@@ -400,39 +434,43 @@ export const DreamsModule: React.FC = () => {
               </div>
             </div>
 
-            <div>
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-400">Manual Progress Calibration</span>
-                <span className="font-mono text-sky-400">{selectedDream.progress}%</span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-[11px] text-slate-400">Estimated Target Date</label>
+                <input
+                  type="date"
+                  value={selectedDream.targetDate}
+                  onChange={(e) => updateDream(selectedDream.id, { targetDate: e.target.value })}
+                  className="os-input mt-1 w-full px-3 py-2 text-xs"
+                />
               </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={selectedDream.progress}
-                onChange={(e) => updateDream(selectedDream.id, { progress: Number(e.target.value) })}
-                className="mt-1.5 w-full accent-sky-400"
+              <div className="flex items-end">
+                <label className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-xs hover:bg-white/10">
+                  <ImagePlus className="h-3.5 w-3.5 text-lime-400" /> Upload Custom Image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleUploadDreamImage(selectedDream.id, e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] text-slate-400">Personal Notes</label>
+              <textarea
+                rows={2}
+                value={selectedDream.notes || ''}
+                onChange={(e) => updateDream(selectedDream.id, { notes: e.target.value })}
+                placeholder="Specifications, motivation, or personal milestones..."
+                className="os-input mt-1 w-full p-2.5 text-xs"
               />
             </div>
 
-            {/* Custom Image Upload */}
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-3">
-              <span className="text-xs text-slate-300">Custom Vision Image</span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs hover:bg-white/15">
-                <ImagePlus className="h-3.5 w-3.5 text-sky-400" /> Upload Image
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleUploadDreamImage(selectedDream.id, e)}
-                  className="hidden"
-                />
-              </label>
-            </div>
-
-            {/* Milestones & Action Steps */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl border border-white/10 p-3">
-                <p className="text-xs font-semibold text-[#E2B76E]">Milestones</p>
+                <p className="text-xs font-semibold text-lime-300">Financial &amp; Life Milestones</p>
                 {selectedDream.milestones.map((m) => (
                   <button
                     key={m.id}
@@ -516,6 +554,42 @@ export const DreamsModule: React.FC = () => {
               </div>
             </div>
 
+            {/* Achievement History Log */}
+            <div className="space-y-2 rounded-xl border border-white/10 p-3">
+              <p className="text-xs font-semibold text-amber-300">Progress &amp; Achievement History</p>
+              <div className="max-h-24 space-y-1 overflow-y-auto text-[11px]">
+                {(selectedDream.achievementHistory || []).map((h, i) => (
+                  <p key={i} className="text-slate-300">
+                    <span className="font-mono text-slate-500">{h.date}</span> — {h.note}
+                  </p>
+                ))}
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  value={historyNoteDraft}
+                  onChange={(e) => setHistoryNoteDraft(e.target.value)}
+                  placeholder="Log milestone update..."
+                  className="os-input flex-1 px-2.5 py-1 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!historyNoteDraft.trim()) return;
+                    updateDream(selectedDream.id, {
+                      achievementHistory: [
+                        ...(selectedDream.achievementHistory || []),
+                        { date: todayISO(), note: historyNoteDraft.trim() },
+                      ],
+                    });
+                    setHistoryNoteDraft('');
+                  }}
+                  className="rounded-lg bg-white/10 px-2.5 py-1 text-xs"
+                >
+                  Log
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between border-t border-white/10 pt-3">
               <button
                 type="button"
@@ -533,7 +607,7 @@ export const DreamsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDreamId(null)}
-                className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950"
+                className="rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-slate-950"
               >
                 Done
               </button>
@@ -549,51 +623,29 @@ export const DreamsModule: React.FC = () => {
             required
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Dream title (e.g., Launch Global SaaS Studio)"
+            placeholder="Dream title..."
             className="os-input w-full px-3.5 py-2.5 text-sm"
           />
           <textarea
             rows={3}
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
-            placeholder="Describe this dream in vivid detail..."
+            placeholder="Describe this dream..."
             className="os-input w-full px-3.5 py-2 text-xs"
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <input
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-              placeholder="Category"
-              className="os-input px-3 py-2 text-xs"
-            />
-            <select
-              value={newCurrency}
-              onChange={(e) => setNewCurrency(e.target.value)}
-              className="os-input px-3 py-2 text-xs"
-            >
+            <input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Category" className="os-input px-3 py-2 text-xs" />
+            <select value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} className="os-input px-3 py-2 text-xs">
               <option value="INR">INR (₹)</option>
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
             </select>
-            <input
-              type="number"
-              value={newTargetAmt}
-              onChange={(e) => setNewTargetAmt(e.target.value)}
-              placeholder="Target Amt"
-              className="os-input px-3 py-2 font-mono text-xs"
-            />
-            <input
-              type="date"
-              value={newDate}
-              onChange={(e) => setNewDate(e.target.value)}
-              className="os-input px-3 py-2 text-xs"
-            />
+            <input type="number" value={newTargetAmt} onChange={(e) => setNewTargetAmt(e.target.value)} placeholder="Target Amt" className="os-input px-3 py-2 font-mono text-xs" />
+            <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className="os-input px-3 py-2 text-xs" />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 text-xs text-slate-400">
-              Cancel
-            </button>
-            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-[#E2B76E] px-5 py-2 text-xs font-semibold text-slate-950">
+            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 text-xs text-slate-400">Cancel</button>
+            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-lime-400 px-5 py-2 text-xs font-bold text-slate-950">
               <Sparkles className="h-3.5 w-3.5" /> Add Dream
             </button>
           </div>

@@ -27,6 +27,7 @@ import { Card } from '../../components/ui/Primitives';
 import type { WallpaperDesign, WallpaperTextLayer } from '../../types/lifeos';
 import bmwM4WallpaperImg from '../../assets/images/bmw-m4-wallpaper.jpg';
 import bmwM4DreamImg from '../../assets/images/bmw-m4-dream.jpg';
+import bmwM4LimeImg from '../../assets/images/bmw-m4-lime.jpg';
 import dreamHorizonImg from '../../assets/images/dream-horizon.jpg';
 
 const GRADIENTS: Array<{ id: string; label: string; from: string; via: string; to: string }> = [
@@ -38,10 +39,10 @@ const GRADIENTS: Array<{ id: string; label: string; from: string; via: string; t
 ];
 
 const QUOTE_PRESETS = [
-  'EARN THE KEYS. BUILD YOURSELF.',
+  'SEIZE THE DAY. BUILD YOUR FUTURE.',
   'DISCIPLINE OUTLASTS MOTIVATION.',
   'SILENT WORK. UNDENIABLE RESULTS.',
-  'MK 2027 — MY LIFE OS',
+  'CARPEDIUM — PERSONAL LIFE OS',
   'STAY FOCUSED. STAY UNSTOPPABLE.',
 ];
 
@@ -51,9 +52,9 @@ export const WallpaperStudioModule: React.FC = () => {
 
   const initialDesign: WallpaperDesign = data.wallpaperDesigns[0] || {
     id: 'wp_default',
-    name: 'BMW M4 — 2027 Focus',
+    name: 'CARPEDIUM M4 — Lime Focus',
     backgroundMode: 'preset',
-    presetId: 'bmw-m4',
+    presetId: 'bmw-lime',
     gradientId: 'obsidian-gold',
     imageZoom: 1,
     imageOffsetX: 0,
@@ -118,11 +119,13 @@ export const WallpaperStudioModule: React.FC = () => {
 
   const activeGradient = GRADIENTS.find((g) => g.id === design.gradientId) || GRADIENTS[0];
   const presetSrc =
-    design.presetId === 'bmw-m4'
-      ? bmwM4WallpaperImg
-      : design.presetId === 'bmw-dream'
-        ? bmwM4DreamImg
-        : dreamHorizonImg;
+    design.presetId === 'bmw-lime'
+      ? bmwM4LimeImg
+      : design.presetId === 'bmw-m4'
+        ? bmwM4WallpaperImg
+        : design.presetId === 'bmw-dream'
+          ? bmwM4DreamImg
+          : dreamHorizonImg;
   const activeBgImage = design.backgroundMode === 'upload' && uploadedSrc ? uploadedSrc : presetSrc;
 
   const selectedLayer = design.layers.find((l) => l.id === selectedLayerId) || null;
@@ -372,8 +375,9 @@ export const WallpaperStudioModule: React.FC = () => {
             </div>
 
             {design.backgroundMode === 'preset' && (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {[
+                  { id: 'bmw-lime' as const, label: 'M4 Lime Garage', img: bmwM4LimeImg },
                   { id: 'bmw-m4' as const, label: 'M4 Studio', img: bmwM4WallpaperImg },
                   { id: 'bmw-dream' as const, label: 'M4 Alpine', img: bmwM4DreamImg },
                   { id: 'dream-horizon' as const, label: 'Lake Como', img: dreamHorizonImg },

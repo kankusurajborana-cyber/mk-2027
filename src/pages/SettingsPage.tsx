@@ -197,6 +197,42 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label className="text-[11px] text-slate-400">CARPEDIUM Custom Accent Colour</label>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'purple', label: 'Purple', hex: '#A855F7' },
+                  { id: 'blue', label: 'Electric Blue', hex: '#3B82F6' },
+                  { id: 'emerald', label: 'Emerald', hex: '#10B981' },
+                  { id: 'coral', label: 'Coral', hex: '#FB7185' },
+                  { id: 'gold', label: 'Gold', hex: '#F59E0B' },
+                  { id: 'lime', label: 'Lime M4', hex: '#84CC16' },
+                  { id: 'pink', label: 'Pink', hex: '#EC4899' },
+                ] as const
+              ).map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() =>
+                    updateData((prev) => ({
+                      ...prev,
+                      profile: { ...prev.profile, accent: acc.id },
+                    }))
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                    data.profile.accent === acc.id
+                      ? 'border-white/50 bg-white/15 text-white'
+                      : 'border-white/10 bg-white/[0.03] text-slate-300'
+                  }`}
+                >
+                  <span className="h-3 w-3 rounded-full" style={{ background: acc.hex }} />
+                  {acc.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
             <button
               type="button"

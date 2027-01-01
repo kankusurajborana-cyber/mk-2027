@@ -1,19 +1,21 @@
 export type ModuleId =
   | 'dashboard'
-  | 'self-improvement'
+  | 'personal-dev'
+  | 'productivity'
+  | 'learning'
   | 'finance'
-  | 'ideas'
-  | 'tasks'
   | 'travel'
-  | 'dreams'
-  | 'journal'
+  | 'ideas'
+  | 'memories'
+  | 'dream-garage'
+  | 'life-graph'
+  | 'calendar'
   | 'wallpaper'
   | 'reports'
-  | 'extras'
   | 'settings';
 
 export type ThemeMode = 'dark' | 'light';
-export type AccentTheme = 'sky' | 'champagne' | 'emerald' | 'titanium';
+export type AccentTheme = 'purple' | 'blue' | 'emerald' | 'coral' | 'gold' | 'lime' | 'pink' | 'sky';
 
 export type SyncState = 'saved' | 'saving' | 'offline' | 'syncing' | 'error';
 
@@ -35,6 +37,7 @@ export interface TaskItem {
   reminderTime?: string; // HH:mm
   recurrence: TaskRecurrence;
   category: string;
+  projectId?: string;
   subtasks: SubTask[];
   completed: boolean;
   completedAt?: string;
@@ -71,6 +74,7 @@ export interface FinancialGoal {
   currentAmount: number;
   targetDate: string;
   currency: string;
+  linkedDreamId?: string;
 }
 
 export interface NetWorthItem {
@@ -80,6 +84,62 @@ export interface NetWorthItem {
   amount: number;
   category: string;
   updatedAt: string;
+}
+
+// 18. Subscription Manager
+export interface SubscriptionItem {
+  id: string;
+  name: string;
+  amount: number;
+  cycle: 'Monthly' | 'Yearly' | 'Quarterly';
+  nextRenewalDate: string;
+  category: string;
+  active: boolean;
+}
+
+// 19. Bills & Payment Calendar
+export interface BillItem {
+  id: string;
+  title: string;
+  amount: number;
+  dueDate: string;
+  category: string;
+  paid: boolean;
+  paidAt?: string;
+}
+
+// 20. Debt Repayment Planner
+export interface DebtItem {
+  id: string;
+  lender: string;
+  totalAmount: number;
+  paidAmount: number;
+  monthlyPayment: number;
+  interestRate: number;
+  targetDate: string;
+}
+
+// 21. Purchase Wishlist
+export interface WishlistItem {
+  id: string;
+  name: string;
+  price: number;
+  priority: 'Low' | 'Medium' | 'High';
+  plannedDate: string;
+  purchased: boolean;
+  imageMediaId?: string;
+  link?: string;
+}
+
+// 22. Asset Register
+export interface AssetRegisterItem {
+  id: string;
+  name: string;
+  category: 'Vehicles' | 'Electronics' | 'Property' | 'Equipment' | 'Valuables';
+  currentValue: number;
+  purchaseDate: string;
+  notes: string;
+  history: Array<{ date: string; value: number }>;
 }
 
 export type IdeaStage = 'RAW IDEA' | 'EXPLORING' | 'PLANNING' | 'WORKING' | 'COMPLETED';
@@ -94,7 +154,7 @@ export type NoteCategory =
 export interface NoteItem {
   id: string;
   title: string;
-  content: string; // HTML/Markdown-friendly rich text
+  content: string;
   category: NoteCategory;
   tags: string[];
   stage: IdeaStage;
@@ -102,17 +162,18 @@ export interface NoteItem {
   archived: boolean;
   mediaIds: string[];
   convertedTaskId?: string;
+  linkedDreamId?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface CommunicationSession {
   id: string;
-  date: string; // ISO
+  date: string;
   topic: string;
   durationSec: number;
-  confidenceScore: number; // 1-10
-  fluencyScore: number; // 1-10
+  confidenceScore: number;
+  fluencyScore: number;
   notes: string;
   audioMediaId?: string;
 }
@@ -122,6 +183,7 @@ export interface VocabularyWord {
   word: string;
   meaning: string;
   example: string;
+  pronunciation?: string;
   mastered: boolean;
   createdAt: string;
 }
@@ -143,17 +205,17 @@ export type FacialExerciseType =
 
 export interface FacialSession {
   id: string;
-  date: string; // ISO
+  date: string;
   exerciseType: FacialExerciseType;
   durationSec: number;
-  selfRating: number; // 1-10
+  selfRating: number;
   notes: string;
   videoMediaId?: string;
 }
 
 export interface BodyLanguageLog {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   sittingPosture: number;
   standingPosture: number;
   walkingConfidence: number;
@@ -166,6 +228,225 @@ export interface BodyLanguageLog {
   notes: string;
 }
 
+// 01. Life Timeline
+export interface LifeTimelineEvent {
+  id: string;
+  title: string;
+  date: string;
+  category: 'Milestone' | 'Achievement' | 'Experience' | 'Turning Point' | 'Travel';
+  description: string;
+  important: boolean;
+  mediaId?: string;
+}
+
+// 02. Gratitude Journal
+export interface GratitudeEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  items: [string, string, string];
+  reflection?: string;
+}
+
+// 03. Mood & Energy Tracker
+export interface MoodEnergyEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  mood: 'Energized' | 'Focused' | 'Calm' | 'Grateful' | 'Tired' | 'Stressed';
+  moodScore: number; // 1-10
+  energyLevel: number; // 1-10
+  notes: string;
+}
+
+// 04. Decision Journal
+export interface DecisionEntry {
+  id: string;
+  date: string;
+  title: string;
+  situation: string;
+  options: string;
+  reasoning: string;
+  expectedResult: string;
+  actualOutcome: string;
+  lessonsLearned: string;
+}
+
+// 05. Weekly Self-Review
+export interface WeeklyReviewEntry {
+  id: string;
+  weekOf: string; // YYYY-MM-DD
+  achieved: string;
+  learned: string;
+  mistakes: string;
+  improve: string;
+  nextPriorities: string;
+}
+
+// 06. My Life Principles
+export interface LifePrinciple {
+  id: string;
+  title: string;
+  category: 'Mindset' | 'Rule' | 'Value' | 'Boundary';
+  description: string;
+}
+
+// 07. Time Blocking Calendar
+export interface TimeBlock {
+  id: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  title: string;
+  category: 'Deep Work' | 'Learning' | 'Health' | 'Finance' | 'Personal';
+  color: string;
+  completed: boolean;
+}
+
+// 08. Time Tracker
+export type TimeTrackCategory =
+  | 'Work'
+  | 'Learning'
+  | 'Personal Development'
+  | 'Entertainment'
+  | 'Exercise'
+  | 'Projects';
+
+export interface TimeLogEntry {
+  id: string;
+  date: string;
+  category: TimeTrackCategory;
+  label: string;
+  minutes: number;
+}
+
+// 09. Project Manager
+export interface ProjectBoard {
+  id: string;
+  title: string;
+  description: string;
+  status: 'Planning' | 'Active' | 'On Hold' | 'Completed';
+  deadline: string;
+  milestones: DreamMilestone[];
+  linkedDreamId?: string;
+}
+
+// 10. People & Connections
+export interface PersonContact {
+  id: string;
+  name: string;
+  relation: string;
+  importantDate?: string;
+  lastInteraction: string;
+  followUpDate?: string;
+  notes: string;
+}
+
+// 11. Meeting & Conversation Log
+export interface ConversationLog {
+  id: string;
+  date: string;
+  withPerson: string;
+  topic: string;
+  summary: string;
+  commitments: string;
+  followUpDone: boolean;
+}
+
+// 12. Universal Inbox
+export interface InboxCaptureItem {
+  id: string;
+  kind: 'Thought' | 'Link' | 'Text' | 'Reminder' | 'Image' | 'Idea';
+  content: string;
+  url?: string;
+  mediaId?: string;
+  processed: boolean;
+  createdAt: string;
+}
+
+// 13. Smart Flashcards
+export interface FlashcardItem {
+  id: string;
+  deck: string;
+  question: string;
+  answer: string;
+  confidence: number; // 1-5
+}
+
+// 15. Skill Tree
+export interface SkillNodeItem {
+  id: string;
+  name: string;
+  domain: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Completed';
+  progress: number;
+  milestones: DreamMilestone[];
+  linkedDreamId?: string;
+}
+
+// 17. Voice Memo Library
+export interface VoiceMemoItem {
+  id: string;
+  title: string;
+  category: string;
+  durationSec: number;
+  mediaId: string;
+  createdAt: string;
+}
+
+// 23. Trip Planner
+export interface TripPlan {
+  id: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  budgetInr: number;
+  spentInr: number;
+  activities: Array<{ id: string; day: string; title: string; done: boolean }>;
+}
+
+// 24. Packing Checklist
+export interface PackingList {
+  id: string;
+  name: string;
+  tripType: string;
+  items: Array<{ id: string; label: string; packed: boolean }>;
+}
+
+// 26. Mind Map Creator
+export interface MindMapDocument {
+  id: string;
+  title: string;
+  nodes: Array<{
+    id: string;
+    label: string;
+    notes: string;
+    color: string;
+    x: number;
+    y: number;
+  }>;
+  edges: Array<{ id: string; source: string; target: string }>;
+  updatedAt: string;
+}
+
+// 28. Quote Collection
+export interface QuoteItem {
+  id: string;
+  text: string;
+  author: string;
+  category: string;
+  favourite: boolean;
+}
+
+// 29. Personal Memory Vault
+export interface VaultMemoryItem {
+  id: string;
+  title: string;
+  category: 'Photograph' | 'Certificate' | 'Ticket' | 'Document' | 'Achievement' | 'Special Memory';
+  date: string;
+  description: string;
+  mediaId?: string;
+}
+
 export type TravelCategory = 'VISITED' | 'WANT_TO_VISIT' | 'DREAM';
 
 export interface TravelPlace {
@@ -176,7 +457,7 @@ export interface TravelPlace {
   lat: number;
   lng: number;
   category: TravelCategory;
-  visitDate?: string; // YYYY-MM-DD
+  visitDate?: string;
   description: string;
   memories: string;
   collectionName: string;
@@ -206,9 +487,11 @@ export interface DreamItem {
   currentSaved?: number;
   currency: string;
   targetDate: string;
-  progress: number; // 0-100
+  progress: number;
   milestones: DreamMilestone[];
   actionSteps: DreamMilestone[];
+  notes?: string;
+  achievementHistory?: Array<{ date: string; note: string }>;
   completed: boolean;
   completedAt?: string;
   createdAt: string;
@@ -217,8 +500,8 @@ export interface DreamItem {
 
 export interface JournalEntry {
   id: string;
-  date: string; // YYYY-MM-DD
-  time: string; // HH:mm
+  date: string;
+  time: string;
   highlights: string;
   learned: string;
   achieved: string;
@@ -234,8 +517,8 @@ export interface WallpaperTextLayer {
   id: string;
   type: 'text';
   text: string;
-  x: number; // 0-100%
-  y: number; // 0-100%
+  x: number;
+  y: number;
   fontSize: number;
   fontFamily: 'Plus Jakarta Sans' | 'Playfair Display' | 'JetBrains Mono' | 'Inter';
   fontWeight: number;
@@ -251,7 +534,7 @@ export interface WallpaperDesign {
   id: string;
   name: string;
   backgroundMode: 'preset' | 'gradient' | 'upload';
-  presetId: 'bmw-m4' | 'dream-horizon' | 'bmw-dream';
+  presetId: 'bmw-m4' | 'dream-horizon' | 'bmw-dream' | 'bmw-lime';
   gradientId: string;
   uploadedMediaId?: string;
   imageZoom: number;
@@ -269,7 +552,7 @@ export interface HabitItem {
   name: string;
   category: string;
   targetDaysPerWeek: number;
-  completedDates: string[]; // YYYY-MM-DD
+  completedDates: string[];
   createdAt: string;
 }
 
@@ -278,7 +561,7 @@ export interface LearningItem {
   title: string;
   platform: string;
   category: string;
-  progress: number; // 0-100
+  progress: number;
   hoursLogged: number;
   status: 'Active' | 'Completed' | 'Queued';
   notes: string;
@@ -293,6 +576,7 @@ export interface BookItem {
   status: 'Reading' | 'Completed' | 'Want to Read';
   rating?: number;
   keyTakeaways: string;
+  favoriteQuote?: string;
 }
 
 export interface ImportantLink {
@@ -322,6 +606,8 @@ export interface UserProfile {
   accent: AccentTheme;
   currency: string;
   widgetOrder: string[];
+  hiddenWidgets: string[];
+  wideWidgets: string[];
   dailyQuoteIndex: number;
   notificationsEnabled: boolean;
 }
@@ -336,12 +622,37 @@ export interface LifeOSData {
   budgets: CategoryBudget[];
   financialGoals: FinancialGoal[];
   netWorthItems: NetWorthItem[];
+  subscriptions: SubscriptionItem[];
+  bills: BillItem[];
+  debts: DebtItem[];
+  wishlist: WishlistItem[];
+  assetsRegister: AssetRegisterItem[];
   notes: NoteItem[];
   communicationSessions: CommunicationSession[];
   vocabulary: VocabularyWord[];
   speakingChallenges: SpeakingChallenge[];
   facialSessions: FacialSession[];
   bodyLanguageLogs: BodyLanguageLog[];
+  lifeTimeline: LifeTimelineEvent[];
+  gratitudeEntries: GratitudeEntry[];
+  moodEnergyLogs: MoodEnergyEntry[];
+  decisionJournal: DecisionEntry[];
+  weeklyReviews: WeeklyReviewEntry[];
+  lifePrinciples: LifePrinciple[];
+  timeBlocks: TimeBlock[];
+  timeLogs: TimeLogEntry[];
+  projects: ProjectBoard[];
+  contacts: PersonContact[];
+  conversations: ConversationLog[];
+  inboxItems: InboxCaptureItem[];
+  flashcards: FlashcardItem[];
+  skillTree: SkillNodeItem[];
+  voiceMemos: VoiceMemoItem[];
+  tripPlans: TripPlan[];
+  packingLists: PackingList[];
+  mindMaps: MindMapDocument[];
+  quotes: QuoteItem[];
+  memoryVault: VaultMemoryItem[];
   travelPlaces: TravelPlace[];
   dreams: DreamItem[];
   journalEntries: JournalEntry[];

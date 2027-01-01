@@ -1,13 +1,13 @@
 {
-  "name": "MK 2027 — MY LIFE OS",
-  "short_name": "MK 2027",
-  "description": "BUILD YOURSELF. TRACK YOUR JOURNEY. LIVE YOUR DREAMS.",
+  "name": "CARPEDIUM — Personal Life OS",
+  "short_name": "CARPEDIUM",
+  "description": "SEIZE THE DAY. BUILD YOUR FUTURE.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090B10",
-  "theme_color": "#090B10",
+  "background_color": "#090B14",
+  "theme_color": "#A855F7",
   "categories": ["productivity", "finance", "lifestyle"],
   "icons": [
     {

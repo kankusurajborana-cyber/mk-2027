@@ -2,6 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { TravelPlace } from '../../types/lifeos';
 
+/**
+ * Interactive Dotted & Orbital 3D Globe (inspired by MIT-licensed globestudio aesthetics)
+ * Serves both as a stylized dotted globe mode and lightweight WebGL fallback.
+ */
 export const ThreeFallbackGlobe: React.FC<{
   places: TravelPlace[];
   selectedPlaceId?: string;
@@ -33,25 +37,34 @@ export const ThreeFallbackGlobe: React.FC<{
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
-    const sphereGeo = new THREE.SphereGeometry(1.45, 48, 48);
+    const sphereGeo = new THREE.SphereGeometry(1.44, 48, 48);
     const sphereMat = new THREE.MeshPhongMaterial({
-      color: 0x0f172a,
-      emissive: 0x082032,
+      color: 0x091326,
+      emissive: 0x07182e,
       specular: 0x38bdf8,
-      shininess: 18,
+      shininess: 24,
     });
     globeGroup.add(new THREE.Mesh(sphereGeo, sphereMat));
 
-    const wireGeo = new THREE.SphereGeometry(1.46, 24, 24);
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.12,
-    });
-    globeGroup.add(new THREE.Mesh(wireGeo, wireMat));
+    // Dotted Fibonacci-sphere lattice inspired by globestudio
+    const dotCount = 1400;
+    const dotPos = new Float32Array(dotCount * 3);
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < dotCount; i++) {
+      const y = 1 - (i / (dotCount - 1)) * 2;
+      const radiusAtY = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+      const r = 1.455;
+      dotPos[i * 3] = Math.cos(theta) * radiusAtY * r;
+      dotPos[i * 3 + 1] = y * r;
+      dotPos[i * 3 + 2] = Math.sin(theta) * radiusAtY * r;
+    }
+    const dotGeo = new THREE.BufferGeometry();
+    dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
+    const dotMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.022, transparent: true, opacity: 0.48 });
+    globeGroup.add(new THREE.Points(dotGeo, dotMat));
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
     const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
     dirLight.position.set(5, 3, 5);
     scene.add(dirLight);
@@ -69,8 +82,8 @@ export const ThreeFallbackGlobe: React.FC<{
     const pinMeshes: Array<{ mesh: THREE.Mesh; place: TravelPlace }> = [];
     places.forEach((p) => {
       const color =
-        p.category === 'VISITED' ? 0x34d399 : p.category === 'DREAM' ? 0xe2b76e : 0x38bdf8;
-      const pinGeo = new THREE.SphereGeometry(p.id === selectedPlaceId ? 0.055 : 0.036, 12, 12);
+        p.category === 'VISITED' ? 0x34d399 : p.category === 'DREAM' ? 0xa3e635 : 0x38bdf8;
+      const pinGeo = new THREE.SphereGeometry(p.id === selectedPlaceId ? 0.06 : 0.04, 14, 14);
       const pinMat = new THREE.MeshBasicMaterial({ color });
       const pin = new THREE.Mesh(pinGeo, pinMat);
       pin.position.copy(latLngToVec3(p.lat, p.lng));
@@ -117,6 +130,8 @@ export const ThreeFallbackGlobe: React.FC<{
       window.removeEventListener('resize', onResize);
       renderer?.domElement.removeEventListener('click', handleClick);
       cancelAnimationFrame(raf);
+      dotGeo.dispose();
+      dotMat.dispose();
       renderer?.dispose();
       if (renderer?.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
@@ -125,10 +140,10 @@ export const ThreeFallbackGlobe: React.FC<{
   }, [places, selectedPlaceId, onSelectPlace]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#070B12]">
+    <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#070B14]">
       <div ref={mountRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 font-mono text-[10px] text-slate-300 backdrop-blur">
-        Lightweight 3D Globe Mode · Click pins or select from list
+      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 font-mono text-[10px] text-cyan-200 backdrop-blur">
+        Dotted 3D Globe Mode · Click glowing pins or select from list
       </div>
     </div>
   );

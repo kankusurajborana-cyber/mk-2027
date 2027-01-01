@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { LifeOSData, ModuleId, SyncState } from '../types/lifeos';
-import { createDemoLifeOSData, createEmptyLifeOSData } from '../database/demoData';
+import type { AccentTheme, LifeOSData, ModuleId, SyncState } from '../types/lifeos';
+import { createDemoLifeOSData, createEmptyLifeOSData, migrateLifeOSData } from '../database/demoData';
 import { saveSafetySnapshot } from '../database/indexedDb';
 import {
   persistLocallyAndQueueSync,
@@ -8,6 +8,17 @@ import {
   retrySyncQueue,
 } from '../services/syncService';
 import { useAuth } from '../auth/AuthContext';
+
+const ACCENT_MAP: Record<AccentTheme, { hex: string; soft: string }> = {
+  purple: { hex: '#A855F7', soft: 'rgba(168, 85, 247, 0.16)' },
+  blue: { hex: '#3B82F6', soft: 'rgba(59, 130, 246, 0.16)' },
+  emerald: { hex: '#10B981', soft: 'rgba(16, 185, 129, 0.16)' },
+  coral: { hex: '#FB7185', soft: 'rgba(251, 113, 133, 0.16)' },
+  gold: { hex: '#F59E0B', soft: 'rgba(245, 158, 11, 0.16)' },
+  lime: { hex: '#84CC16', soft: 'rgba(132, 204, 22, 0.16)' },
+  pink: { hex: '#EC4899', soft: 'rgba(236, 72, 153, 0.16)' },
+  sky: { hex: '#38BDF8', soft: 'rgba(56, 189, 248, 0.16)' },
+};
 
 interface LifeOSContextValue {
   data: LifeOSData;
@@ -43,15 +54,15 @@ export const LifeOSProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const latestDataRef = useRef<LifeOSData>(data);
   latestDataRef.current = data;
 
-  // Hydrate from IndexedDB & reconcile with Supabase on startup or auth change
   useEffect(() => {
     let active = true;
     (async () => {
       const result = await reconcileCloudAndLocal(scopeKey, user?.id);
       if (!active) return;
       if (result.data) {
-        setData(result.data);
-        setLastSavedAt(result.data.lastModified);
+        const migrated = migrateLifeOSData(result.data);
+        setData(migrated);
+        setLastSavedAt(migrated.lastModified);
       } else {
         const initial = createDemoLifeOSData();
         setData(initial);
@@ -66,21 +77,23 @@ export const LifeOSProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [scopeKey, user?.id]);
 
-  // Apply dark/light theme class to document root
+  // Apply Dark/Light theme and custom Accent color token dynamically
   useEffect(() => {
     const html = document.documentElement;
     if (data.profile.theme === 'light') {
       html.classList.remove('dark');
       html.classList.add('light');
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F5F7FA');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F4F6FB');
     } else {
       html.classList.remove('light');
       html.classList.add('dark');
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#090B10');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#090B14');
     }
-  }, [data.profile.theme]);
+    const accentSpec = ACCENT_MAP[data.profile.accent] || ACCENT_MAP.purple;
+    html.style.setProperty('--carpedium-accent', accentSpec.hex);
+    html.style.setProperty('--carpedium-accent-soft', accentSpec.soft);
+  }, [data.profile.theme, data.profile.accent]);
 
-  // Track online/offline & run retry queue
   useEffect(() => {
     const handleOnline = async () => {
       setIsOnline(true);
@@ -113,7 +126,6 @@ export const LifeOSProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [scopeKey, user?.id]);
 
-  // Flush unsaved changes on beforeunload so no drafts are lost
   useEffect(() => {
     const handleUnload = () => {
       if (debounceRef.current) {
@@ -142,7 +154,7 @@ export const LifeOSProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         } else {
           setSyncState('error');
         }
-      }, 450);
+      }, 400);
     },
     [scopeKey, user?.id]
   );
@@ -165,9 +177,9 @@ export const LifeOSProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const replaceAllData = useCallback(
     (next: LifeOSData) => {
       saveSafetySnapshot(latestDataRef.current).catch(() => {});
-      const stamped = { ...next, lastModified: new Date().toISOString() };
-      setData(stamped);
-      scheduleAutoSave(stamped);
+      const migrated = migrateLifeOSData({ ...next, lastModified: new Date().toISOString() });
+      setData(migrated);
+      scheduleAutoSave(migrated);
     },
     [scheduleAutoSave]
   );

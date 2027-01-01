@@ -1,5 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Search, ArrowRight, CheckSquare, FileText, Globe2, Target, BookOpen, Wallet } from 'lucide-react';
+import {
+  Search,
+  ArrowRight,
+  CheckSquare,
+  FileText,
+  Globe2,
+  CarFront,
+  BookOpen,
+  Wallet,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { Modal } from '../ui/Primitives';
 import { useLifeOS } from '../../hooks/useLifeOS';
 import type { ModuleId } from '../../types/lifeos';
@@ -23,7 +34,7 @@ export const GlobalSearchModal: React.FC<{ open: boolean; onClose: () => void }>
 
     data.tasks.forEach((t) => {
       if (!q || t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)) {
-        list.push({ id: t.id, title: t.title, subtitle: `Due ${t.dueDate} · ${t.category}`, module: 'tasks', badge: 'Task' });
+        list.push({ id: t.id, title: t.title, subtitle: `Due ${t.dueDate} · ${t.category}`, module: 'productivity', badge: 'Task' });
       }
     });
     data.notes.forEach((n) => {
@@ -38,7 +49,7 @@ export const GlobalSearchModal: React.FC<{ open: boolean; onClose: () => void }>
     });
     data.dreams.forEach((d) => {
       if (!q || d.title.toLowerCase().includes(q) || d.description.toLowerCase().includes(q)) {
-        list.push({ id: d.id, title: d.title, subtitle: `${d.progress}% progress · ${d.category}`, module: 'dreams', badge: 'Dream' });
+        list.push({ id: d.id, title: d.title, subtitle: `${d.progress}% progress · ${d.category}`, module: 'dream-garage', badge: 'Dream' });
       }
     });
     data.transactions.forEach((tx) => {
@@ -46,35 +57,47 @@ export const GlobalSearchModal: React.FC<{ open: boolean; onClose: () => void }>
         list.push({ id: tx.id, title: tx.title, subtitle: `${formatINR(tx.amount)} · ${tx.date}`, module: 'finance', badge: 'Finance' });
       }
     });
+    data.lifeTimeline.forEach((ev) => {
+      if (!q || ev.title.toLowerCase().includes(q) || ev.description.toLowerCase().includes(q)) {
+        list.push({ id: ev.id, title: ev.title, subtitle: `${ev.date} · ${ev.category}`, module: 'personal-dev', badge: 'Timeline' });
+      }
+    });
+    data.contacts.forEach((c) => {
+      if (!q || c.name.toLowerCase().includes(q) || c.relation.toLowerCase().includes(q)) {
+        list.push({ id: c.id, title: c.name, subtitle: `${c.relation} · Follow-up ${c.followUpDate || 'none'}`, module: 'productivity', badge: 'Contact' });
+      }
+    });
     data.journalEntries.forEach((j) => {
       if (!q || j.highlights.toLowerCase().includes(q) || j.thoughts.toLowerCase().includes(q)) {
-        list.push({ id: j.id, title: `Journal · ${j.date}`, subtitle: j.highlights.slice(0, 72), module: 'journal', badge: 'Journal' });
+        list.push({ id: j.id, title: `Journal · ${j.date}`, subtitle: j.highlights.slice(0, 72), module: 'memories', badge: 'Journal' });
       }
     });
 
-    return list.slice(0, 14);
+    return list.slice(0, 16);
   }, [data, query]);
 
   const iconForBadge = (badge: string) => {
     switch (badge) {
-      case 'Task': return <CheckSquare className="h-4 w-4 text-sky-400" />;
-      case 'Idea': return <FileText className="h-4 w-4 text-amber-400" />;
-      case 'Earth': return <Globe2 className="h-4 w-4 text-emerald-400" />;
-      case 'Dream': return <Target className="h-4 w-4 text-[#E2B76E]" />;
-      case 'Finance': return <Wallet className="h-4 w-4 text-sky-300" />;
-      default: return <BookOpen className="h-4 w-4 text-slate-300" />;
+      case 'Task': return <CheckSquare className="h-4 w-4 text-orange-400" />;
+      case 'Idea': return <FileText className="h-4 w-4 text-pink-400" />;
+      case 'Earth': return <Globe2 className="h-4 w-4 text-cyan-400" />;
+      case 'Dream': return <CarFront className="h-4 w-4 text-lime-400" />;
+      case 'Finance': return <Wallet className="h-4 w-4 text-emerald-400" />;
+      case 'Timeline': return <Sparkles className="h-4 w-4 text-purple-400" />;
+      case 'Contact': return <Users className="h-4 w-4 text-amber-400" />;
+      default: return <BookOpen className="h-4 w-4 text-teal-400" />;
     }
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Global Command Search" subtitle="Jump across every module in MK 2027">
+    <Modal open={open} onClose={onClose} title="CARPEDIUM Command Search" subtitle="Jump instantly to any record across all modules">
       <div className="relative mb-4">
         <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
         <input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search tasks, BMW M4, Interlaken, INR expenses, notes, journal..."
+          placeholder="Search tasks, BMW M4, timeline, contacts, INR expenses, notes..."
           className="os-input w-full py-2.5 pl-10 pr-4 text-sm"
         />
       </div>

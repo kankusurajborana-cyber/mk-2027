@@ -1,54 +1,37 @@
-# MK 2027 — MY LIFE OS
+# CARPEDIUM — Personal Life Operating System
 
-> **BUILD YOURSELF. TRACK YOUR JOURNEY. LIVE YOUR DREAMS.**
+> **SEIZE THE DAY. BUILD YOUR FUTURE.**
 
-A private, local-first, cross-device Personal Life Operating System built with React, TypeScript, Tailwind CSS, Framer Motion, Three.js, CesiumJS, IndexedDB, and Supabase.
+A colourful, offline-first, 3D-powered Personal Life Operating System built with React, TypeScript, Tailwind CSS, Framer Motion, Three.js, CesiumJS, React Flow, Chart.js, Recharts, IndexedDB, and Supabase.
 
----
+## Module Colour Identities & 30+ Features
 
-## Core Architecture
+- **Command Center Dashboard**: Live clock, customizable widgets (rearrange, hide, resize, restore), Chart.js progress, schedule, upcoming events, and Quick Add.
+- **Personal Development (Purple)**: Voice/Facial/Body Language Labs + **Life Timeline**, **Gratitude Journal**, **Mood & Energy Tracker**, **Decision Journal**, **Weekly Self-Review**, and **My Life Principles**.
+- **Productivity (Coral & Orange)**: Tasks, Kanban, Calendar + **Time Blocking Calendar**, **Time Tracker**, **Project Manager**, **People & Connections**, **Meeting & Conversation Log**, and **Universal Inbox**.
+- **Learning Academy (Indigo)**: **Smart Flashcards**, **Vocabulary Builder**, **Skill Tree**, **Reading & Highlights**, and **Voice Memo Library** (record, pause, resume, playback, rename, download).
+- **Personal Finance (Emerald)**: INR ₹ Ledger, Budgets, Net Worth, CSV/Excel export + **Subscription Manager**, **Bills & Payment Calendar**, **Debt Repayment Planner**, **Purchase Wishlist**, and **Asset Register**.
+- **Dream Garage (Lime Green & Black)**: Dedicated **BMW M4 — Lime Green** showcase with custom photo upload, target funding progress, milestones, notes, and achievement history.
+- **3D Earth & Travel (Ocean Blue)**: CesiumJS satellite 3D Earth + Dotted Three.js Globe + **Trip Planner**, **Packing Checklist**, and browser-native **EXIF Photo Location Extractor**.
+- **Ideas & Creative Lab (Pink & Violet)**: Ideas Pipeline + **Mind Map Creator**, **Digital Sketchpad**, and **Quote Collection**.
+- **Memories & Journal (Turquoise)**: Daily Journal + **Personal Memory Vault**.
+- **Life Connection Graph**: Interactive React Flow network linking Dreams, Finance, Projects, Tasks, Ideas, Travel, Skills, and Achievements.
+- **Life Calendar (Blue)**, **Wallpaper Studio**, and **Analytics & Year in Review (Gold)**.
 
-- **Local-First + Offline-First**: Every change autosaves instantaneously after a short debounce to IndexedDB (`mk2027_life_os_db`) with automatic recovery snapshots and an offline retry sync queue.
-- **Multi-Device Cloud Sync & RLS**: Optional Supabase Auth + Row Level Security (`supabase/schema.sql`) and private Storage bucket (`life-os-media`) for photos, voice practice recordings, and video practice clips.
-- **Responsive PWA**: Installable across desktop, iPhone, Android, and tablets via `manifest.webmanifest` and `sw.js`.
-- **Zero Secrets in Git**: Financial records, personal data, and API keys are never committed to the repository.
+## Open-Source Acknowledgements
 
-## Modules Included
+Architectural patterns and visual concepts were informed by:
+- [CesiumGS/cesium](https://github.com/CesiumGS/cesium) (Apache-2.0)
+- [eklavyagoyal/lifeos](https://github.com/eklavyagoyal/lifeos) (MIT)
+- [alevizio/globestudio](https://github.com/alevizio/globestudio) (MIT)
+- [ShivendraBais/expense-tracker](https://github.com/ShivendraBais/expense-tracker) (MIT)
 
-1. **Command Center Dashboard**: Live clock, rearrangeable drag/button widgets, productivity rings, INR cash flow, savings, dreams, recent ideas, visited places, journal shortcut, and Quick Capture.
-2. **Self-Improvement Lab**:
-   - **A. Communication Skills**: Speaking timer, real microphone recording & playback, vocabulary builder, public speaking challenges, confidence/fluency charts.
-   - **B. Facial Expressions**: Camera mirror recording, video playback, and side-by-side date comparison *(for self-observation only; does not diagnose personality or emotions)*.
-   - **C. Body Language**: 1–10 self-rating across 7 dimensions, daily challenges, and weekly/monthly reports.
-3. **Personal Finance (INR ₹)**: Income/expense ledger, edit/delete, categories, payment methods, monthly budgets, net worth tracker, Recharts analytics, CSV & `.xlsx` Excel export, and privacy shield.
-4. **Ideas & Notes**: Rich editor, tags, image attachments, favourites, archive, `RAW IDEA → EXPLORING → PLANNING → WORKING → COMPLETED` pipeline, and 1-click convert to Task or Goal.
-5. **To-Do & Execution Planner**: Today, Tomorrow, Upcoming, This Week, Completed, Overdue; Kanban & Calendar views; recurring tasks; subtasks; completion animation.
-6. **Travel Memories — 3D Earth (CesiumJS)**: Interactive 3D satellite globe, glowing category pins (`VISITED`, `WANT_TO_VISIT`, `DREAM`), animated great-circle route arcs, smooth camera `flyTo`, manual coordinates/search, photo/video memory panel, timeline, gallery, animated yearly recap, plus Three.js lightweight globe fallback.
-7. **Dreams & Goals**: Cinematic dream board featuring a dedicated BMW M4 Competition card, configurable currency financial tracker, milestones, action steps, and explicit completion status.
-8. **Daily Journal**: Structured reflection fields, photo attachments, calendar picker, and searchable history.
-9. **Wallpaper Studio**: Interactive 9:16 mobile canvas with BMW M4 & scenic presets, custom uploads, gradients, draggable typography layers, zoom/crop/blur/vignette effects, Undo/Redo, and 1080×1920 HD PNG export.
-10. **Progress & Yearly Reports**: Weekly/Monthly/Yearly analytics, Year-over-Year chart, activity timeline, and animated **Year in Review**.
-11. **Personal Growth Suite**: Daily habits, unified calendar, learning tracker, book tracker, curated links, live achievements, and deep-work focus timer.
-
----
-
-## Local Development
+## Local Development & GitHub Pages
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
+npm run build
 ```
 
-## Supabase Cloud Setup (Optional — App works offline-first without it)
-
-1. Create a free project on [Supabase](https://supabase.com).
-2. Open **SQL Editor** and run the full contents of [`supabase/schema.sql`](./supabase/schema.sql).
-3. Either add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env.local` (or GitHub Actions repository secrets), **or** paste your public URL and Anon Key directly inside **Sync & Settings** inside the running app.
-
-## Deploying to GitHub Pages
-
-This repository includes `.github/workflows/deploy.yml`.
-1. Push to `main`.
-2. In GitHub Repository **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Optionally add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_CESIUM_ION_TOKEN` under **Settings → Secrets and variables → Actions**.
+Push to `main` to deploy automatically via `.github/workflows/deploy.yml`.

@@ -227,7 +227,7 @@ export const IdeasModule: React.FC = () => {
       {toastMsg && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-2 text-xs text-emerald-200">
           <span>{toastMsg}</span>
-          <button type="button" onClick={() => setActiveModule('tasks')} className="underline">
+          <button type="button" onClick={() => setActiveModule('productivity')} className="underline">
             View Tasks
           </button>
         </div>
